@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // One bold line: a crypto + AI prediction for 2027.
@@ -21,4 +21,12 @@ if (line.includes("\n") || line.includes("\r")) {
   throw new Error("prediction line must be a single line");
 }
 
-writeFileSync(join(outDir, "entry.txt"), line, "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, line, "utf8");
+
+// Self-verify: read the file back and confirm it holds exactly the
+// intended line, with no trailing newline added by the write.
+const written = readFileSync(outPath, "utf8");
+if (written !== line) {
+  throw new Error("entry.txt does not match the intended prediction line");
+}
